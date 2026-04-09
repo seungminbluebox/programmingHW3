@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <title>단국대 기상청 날씨 검색</title>
+    <!-- 간단하게 부트스트랩을 사용하여 스타일링 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        background-color: #f8f9fa;
+      }
+      .header {
+        background-color: #004fb0;
+        color: white;
+        padding: 20px;
+        text-align: center;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+      .table th {
+        background-color: #004fb0;
+        color: white;
+      }
+      .search-card {
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        background-color: white;
+      }
+    </style>
+  </head>
+  <body class="container mt-4">
+    <div class="header">
+      <h2>기상청 데이터를 활용한 날씨 검색</h2>
+    </div>
+
+    <!-- 검색 Form -->
+    <div class="search-card mb-4">
+      <form
+        th:action="@{/weather}"
+        method="get"
+        class="row g-3 align-items-center"
+      >
+        <div class="col-md-3">
+          <label for="location" class="form-label fw-bold">관측 지점</label>
+          <input
+            type="text"
+            id="location"
+            name="location"
+            class="form-control"
+            placeholder="예: 속초"
+            th:value="${location}"
+          />
+        </div>
+
+        <div class="col-md-3">
+          <label for="startTime" class="form-label fw-bold"
+            >관측 시작 시간</label
+          >
+          <input
+            type="datetime-local"
+            id="startTime"
+            name="startTime"
+            class="form-control"
+            th:value="${startTime}"
+          />
+        </div>
+
+        <div class="col-md-3">
+          <label for="endTime" class="form-label fw-bold">관측 종료 시간</label>
+          <input
+            type="datetime-local"
+            id="endTime"
+            name="endTime"
+            class="form-control"
+            th:value="${endTime}"
+          />
+        </div>
+
+        <div class="col-md-3 mt-5">
+          <button type="submit" class="btn btn-primary w-100 fw-bold">
+            검색
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- 결과 테이블 -->
+    <div class="table-responsive">
+      <table
+        class="table table-hover table-bordered text-center align-middle bg-white shadow-sm"
+      >
+        <thead class="table-dark">
+          <tr>
+            <th>관측 시간</th>
+            <th>관측 지점</th>
+            <th>기온(°C)</th>
+            <th>강수량(mm)</th>
+            <th>강수 형태</th>
+            <th>습도(%)</th>
+            <th>풍향(16방위)</th>
+            <th>풍속(m/s)</th>
+            <th>최대 풍속(m/s)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="weather : ${results}">
+            <td
+              th:text="${#temporals.format(weather.observationTime, 'yyyy-MM-dd HH:mm')}"
+            >
+              2026-04-07 01:00
+            </td>
+            <td th:text="${weather.location}">속초</td>
+            <td th:text="${weather.temperature}">7.9</td>
+            <td th:text="${weather.precipitation}">0.0</td>
+            <td th:text="${weather.precipitationType}">없음</td>
+            <td th:text="${weather.humidity}">19</td>
+            <td th:text="${weather.windDirection}">270</td>
+            <td th:text="${weather.windSpeed}">6.2</td>
+            <td th:text="${weather.maxWindSpeed}">6.2</td>
+          </tr>
+          <tr th:if="${#lists.isEmpty(results)}">
+            <td colspan="9" class="text-muted p-4">
+              검색 결과가 없습니다. 조건에 맞춰 검색해주세요.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </body>
+</html>
